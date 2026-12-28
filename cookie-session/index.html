@@ -1,0 +1,157 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>🍪 Lab · ¿Qué pasa si roban tu cookie de sesión?</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍪</text></svg>">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1226;color:#e8eefc;font-family:system-ui,sans-serif;padding:20px;max-width:1040px;margin:auto}
+h1{color:#ffc928;font-size:26px;margin:6px 0}.tag{display:inline-block;background:#143d2c;color:#4be39a;border-radius:8px;padding:3px 10px;font:700 12px monospace}
+p.s{color:#9fb0d6;margin:4px 0 18px;line-height:1.5}
+.wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.wrap{grid-template-columns:1fr}}
+.phone{background:#000;border-radius:26px;padding:8px;border:2px solid #24345e}
+.win{background:#0d1530;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;min-height:560px}
+.bar{background:#162040;padding:8px 12px;font-size:11px;color:#9fb0d6;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%}
+.app{flex:1;display:flex;flex-direction:column;min-height:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #1d2a52;background:#0d1530}
+.brand{font-weight:800;font-size:18px;color:#ff5a8c;display:flex;align-items:center;gap:6px}
+.icon{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;color:#9fb0d6}
+.body{padding:16px;flex:1;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.login-logo{font-weight:800;font-size:26px;color:#ff5a8c;text-align:center;margin:30px 0 10px}
+input{background:#050a16;border:1px solid #2c3f70;border-radius:8px;padding:11px;color:#fff;font-size:14px;width:100%}
+button{background:#ffc928;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;font-size:14px;width:100%}
+button.g{background:#1a2d63;color:#fff;margin-top:6px}button:disabled{opacity:.35;cursor:default}
+.stories{display:flex;gap:10px;padding:4px 0 10px;border-bottom:1px solid #1d2a52;margin-bottom:4px}
+.story{width:48px;height:48px;border-radius:50%;background:linear-gradient(45deg,#ff5a8c,#ffc928);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.feed{display:flex;flex-direction:column;gap:14px}
+.post{background:#162040;border-radius:14px;overflow:hidden}
+.phead{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.av{width:34px;height:34px;border-radius:50%;background:#1a2d63;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.pname{font-weight:700;font-size:13px}.ptime{color:#6a7aa6;font-size:11px}
+.pbody{padding:0 12px 10px;font-size:13px;color:#dbe4ff;line-height:1.5}
+.pimg{height:90px;background:repeating-linear-gradient(135deg,#1a2d63,#1a2d63 10px,#16204a 10px,#16204a 20px)}
+.pactions{display:flex;gap:16px;padding:8px 12px;color:#9fb0d6;font-size:12px;border-top:1px solid #1d2a52}
+.navbar{display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #1d2a52;background:#0d1530}
+.navicon{color:#9fb0d6;font-size:18px}.navicon.on{color:#ffc928}
+.badge{display:flex;align-items:center;gap:8px;background:#101b3d;border:1px solid #243a73;border-radius:10px;padding:10px;font-size:13px;color:#4be39a;font-weight:700}
+.devtools{background:#050a16;border:1px solid #2c3f70;border-radius:10px;padding:10px;font:12px/1.5 ui-monospace,monospace;color:#9fb0d6}
+.devtools b{color:#ffc928}
+.howto{color:#7f93c4;font-size:11px;line-height:1.5;margin:6px 0;font-family:system-ui,sans-serif}
+.howto code{font-size:11px}
+.cookieval{background:#101b3d;border:1px dashed #5b8cff;border-radius:8px;padding:8px;word-break:break-all;color:#4be39a;font-size:12px;margin:6px 0;cursor:pointer}
+.copied{color:#ffc928!important}
+.card{margin-top:16px;background:#10193a;border:2px solid #24345e;border-radius:14px;padding:16px}
+.card.bad{border-color:#ff5468}.card.good{border-color:#4be39a}
+code{background:#050a16;padding:2px 7px;border-radius:6px;color:#ffc928;font-family:ui-monospace,monospace}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.step{background:#162040;border-radius:8px;padding:6px 10px;font-size:12px;color:#7f93c4}
+.step.on{background:#1a2d63;color:#fff;font-weight:700}
+footer{color:#6a7aa6;font-size:12px;margin-top:18px;line-height:1.5}
+</style></head><body>
+<span class="tag">LINUX · CIBERSEGURIDAD</span><h1>¿Qué pasa si roban tu cookie de sesión?</h1>
+<p class="s">Demostración educativa con una red social inventada (RedDemo). No es Instagram ni ninguna red real; nada de esto se envía a ningún sitio.</p>
+<div class="steps">
+<span class="step" id="st1">1. Inicia sesión en la izquierda</span>
+<span class="step" id="st2">2. Copia la cookie</span>
+<span class="step" id="st3">3. Pégala en la derecha (sin cuenta)</span>
+</div>
+<div class="wrap">
+<div class="phone">
+  <div class="win" id="winA">
+    <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span>&nbsp;Navegador 1 · con tu cuenta</div>
+    <div class="app" id="appA"></div>
+  </div>
+</div>
+<div class="phone">
+  <div class="win" id="winB">
+    <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span>&nbsp;Navegador 2 · incógnito, sin cuenta</div>
+    <div class="app" id="appB"></div>
+  </div>
+</div>
+</div>
+<div class="card" id="card"><h3>👆 Empieza iniciando sesión en el Navegador 1</h3><div>Usuario y contraseña de ejemplo: cualquiera vale, esto es una demo.</div></div>
+<footer>Demostración educativa con una red inventada (RedDemo). No existe de verdad, las casillas de acceso son de adorno (no recogen datos reales) y la "cookie" es un código de ejemplo generado en tu propio navegador, no se envía a ningún servidor.</footer>
+<script>
+let cookie=null;
+const avatars=['🧑','👩','🧔','👩‍💻','🧑‍🎤','👨‍🚀'];
+const names=['carla_dev','javi.rr','ana_linux','marcos__','sofia.k'];
+function feedPosts(){
+  return names.map((n,i)=>`<div class="post">
+    <div class="phead"><div class="av">${avatars[i%avatars.length]}</div><div><div class="pname">${n}</div><div class="ptime">hace ${1+i*2}h</div></div></div>
+    <div class="pbody">${["Probando RedDemo, qué tal se ve esto 👀","Alguien sabe por qué mi sesión no se cierra sola?","Hoy toca aprender un poco más de seguridad 🔐","Primer post aquí, a ver qué tal","Recordad: revisad siempre vuestras sesiones activas"][i]}</div>
+    <div class="pimg"></div>
+    <div class="pactions"><span>❤️ ${12+i*7}</span><span>💬 ${i+1}</span><span>↗️ compartir</span></div>
+  </div>`).join('');
+}
+function topbar(){
+  return `<div class="topbar"><div class="brand">🟣 RedDemo</div><div style="display:flex;gap:14px"><span class="icon">🔔</span><span class="icon">✉️</span></div></div>`;
+}
+function navbar(active){
+  const items=[['🏠','inicio'],['🔍','buscar'],['➕','crear'],['❤️','notis'],['👤','perfil']];
+  return `<div class="navbar">${items.map((it,i)=>`<span class="navicon ${i===active?'on':''}">${it[0]}</span>`).join('')}</div>`;
+}
+function renderA(){
+  const b=document.getElementById('appA');
+  if(!cookie){
+    b.innerHTML=`<div class="body" style="justify-content:center">
+      <div class="login-logo">🟣 RedDemo</div>
+      <input id="u" placeholder="Usuario" value="alex.demo" style="margin-bottom:10px">
+      <input id="p" type="password" placeholder="Contraseña" value="••••••••" style="margin-bottom:14px">
+      <button onclick="login()">Entrar</button>
+    </div>`;
+  } else {
+    b.innerHTML=`${topbar()}
+    <div class="body">
+      <div class="stories"><div class="story">🧑‍💻</div><div class="story">🧑</div><div class="story">👩</div><div class="story">🧔</div></div>
+      <div class="badge">🟢 alex.demo · tu sesión está activa</div>
+      <div class="devtools"><b>🔍 Herramientas de desarrollador → Cookies</b>
+      <div class="howto">En un sitio real: pulsa <code>F12</code> (o clic derecho → Inspeccionar). En <b>Chrome</b> ve a la pestaña <b>Application</b> → <b>Cookies</b>. En <b>Firefox</b> ve a <b>Almacenamiento</b> (Storage) → <b>Cookies</b>. Ahí verías algo así:</div>
+      <br>session_id =<div class="cookieval" id="cv" onclick="copyCookie()">${cookie} &nbsp; 📋 copiar</div></div>
+      <div class="feed">${feedPosts()}</div>
+    </div>
+    ${navbar(0)}`;
+  }
+}
+function renderB(loggedIn){
+  const b=document.getElementById('appB');
+  if(loggedIn){
+    b.innerHTML=`${topbar()}
+    <div class="body">
+      <div class="stories"><div class="story">🧑‍💻</div><div class="story">🧑</div><div class="story">👩</div><div class="story">🧔</div></div>
+      <div class="badge" style="color:#ff5468;border-color:#ff5468">🚨 alex.demo · sesión entrada sin contraseña</div>
+      <div class="feed">${feedPosts()}</div>
+    </div>
+    ${navbar(4)}`;
+    document.getElementById('card').className='card bad';
+    document.getElementById('card').innerHTML=`<h3>🚨 Esto es lo que pasa si alguien roba tu cookie</h3>
+    <div>Para la web, esta cookie demuestra quién eres. Quien la tenga, entra igual que tú, sin saber tu contraseña ni tu código de verificación.</div>
+    <div style="margin-top:10px"><b>¿Dónde se roba de verdad?</b> Wifis públicas sin cifrar, extensiones de navegador maliciosas, o malware en el equipo.</div>
+    <div style="margin-top:10px"><b>Cómo protegerte:</b> revisa de vez en cuando "Sesiones activas" o "Dispositivos" en tus redes, y cierra las que no reconozcas. Cerrar sesión de verdad invalida la cookie.</div>`;
+    document.getElementById('st3').classList.add('on');
+  } else {
+    const hint = cookie ? `<button class="g" onclick="pasteCookie()">📋 Pegar cookie copiada</button>` : '';
+    b.innerHTML=`<div class="body" style="justify-content:center">
+      <div class="login-logo">🟣 RedDemo</div>
+      <div style="color:#6a7aa6;font-size:12px;text-align:center;margin-bottom:14px">Ventana sin cuenta iniciada. Para entrar sin usuario/contraseña, pega aquí la cookie robada:</div>
+      <input placeholder="Pega aquí tu cookie robada" id="paste" oninput="tryPaste()" style="margin-bottom:8px">
+      ${hint}
+    </div>`;
+  }
+}
+function login(){cookie=Array.from({length:24},()=>"abcdef0123456789"[Math.floor(Math.random()*16)]).join('');
+  document.getElementById('st1').classList.add('on');renderA();renderB(false);
+  document.getElementById('card').className='card';
+  document.getElementById('card').innerHTML=`<h3>✅ Sesión iniciada en el Navegador 1</h3><div>Fíjate en el recuadro de cookies dentro del feed: esa es tu cookie de sesión. Pulsa encima para copiarla.</div>`;}
+function copyCookie(){
+  try{ navigator.clipboard && navigator.clipboard.writeText(cookie); }catch(e){}
+  document.getElementById('cv').classList.add('copied');document.getElementById('cv').textContent=cookie+" ✅ copiado";
+  document.getElementById('st2').classList.add('on');
+  document.getElementById('card').innerHTML=`<h3>📋 Cookie copiada</h3><div>Ahora ve al Navegador 2 (a la derecha, sin tu cuenta). Pega la cookie en el campo, o pulsa "Pegar cookie copiada" si tu navegador no deja copiar entre ventanas aquí.</div>`;
+  renderB(false);
+}
+function pasteCookie(){
+  const p=document.getElementById('paste'); if(p){ p.value=cookie; }
+  tryPaste();
+}
+function tryPaste(){const el=document.getElementById('paste'); if(!el)return; const v=el.value.trim();
+  if(cookie && v===cookie){renderB(true)}}
+renderA();renderB(false);
+</script></body></html>
